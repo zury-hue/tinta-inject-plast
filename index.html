@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinta × Inject Plast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400;1,9..144,600&family=Barlow:wght@500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0c0b;--bg2:#151311;--line:rgba(243,236,223,.12);
+  --tx:#f3ecdf;--mute:rgba(243,236,223,.55);
+  --red:#fa002e;--teal:#00c2ad;--yellow:#fbc600;--pink:#ff7fc2;--blue:#1086ff;--cream:#faf5d0;--paper:#eee1d4;--ink:#141414;
+  --gut:clamp(16px,3.2vw,44px);
+  --display:"Bowlby One",Impact,sans-serif;--serif:Fraunces,Georgia,serif;--label:Barlow,system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c0b;--tx:#f3ecdf}}
+:root[data-theme="dark"]{--bg:#0d0c0b;--tx:#f3ecdf}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--label);font-size:17px;line-height:1.4;overflow-x:hidden}
+body.locked{overflow:hidden;height:100svh}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--yellow);color:var(--ink)}
+
+/* ---------- tipografía con roles fijos ---------- */
+.hl{font-family:var(--display);font-weight:400;font-size:clamp(46px,8.4vw,148px);line-height:.88;letter-spacing:-.01em;text-transform:none}
+.hl em{font-style:normal;color:var(--yellow)}
+.ln{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(20px,2.3vw,34px);line-height:1.15;margin-top:.5em;color:var(--tx);opacity:.9}
+.lab{font-family:var(--label);font-weight:600;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+
+/* textura de papel: solo en piezas impresas */
+.paper{position:relative}
+.paper::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .38  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- barra fija ---------- */
+.bar{position:fixed;inset:0 0 auto 0;z-index:60;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1040px)/2));background:rgba(13,12,11,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(255,255,255,.08);pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.logo b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--yellow);letter-spacing:.01em}
+.logo i{font-family:var(--serif);font-style:italic;font-size:15px;margin-left:-4px}
+.logo span{font-family:var(--label);font-weight:600;font-size:11.5px;letter-spacing:.18em;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;font-family:-apple-system,BlinkMacSystemFont,'Barlow',sans-serif;font-weight:500;font-size:13px;letter-spacing:0;padding:5px 14px;border-radius:999px;background:var(--yellow);color:var(--ink);text-decoration:none;transition:filter .2s}
+.cta:hover{filter:brightness(1.08)}
+.cta svg{display:none}
+
+/* etiquetas en las esquinas */
+.hud{display:none!important;position:fixed;z-index:55;bottom:16px;font-family:var(--label);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.hud.l{left:var(--gut)}.hud.r{right:var(--gut)}
+.hud b{color:var(--tx);font-weight:700}
+body.locked .hud{opacity:0}
+
+/* ---------- formas geométricas de fondo ---------- */
+.geo{position:absolute;pointer-events:none;z-index:0;opacity:var(--o,.09)}
+.geo svg{width:100%;height:auto;display:block}
+
+/* ---------- íconos animados (sin instrucciones escritas) ---------- */
+.ico{width:26px;height:40px;border:1.5px solid var(--mute);border-radius:14px;position:relative;opacity:.8}
+.ico::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--tx);animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+.ico-drag,.ico-tap{width:44px;height:44px;opacity:.85}
+.ico-drag .hand{animation:drag 1.8s ease-in-out infinite;transform-origin:center}
+@keyframes drag{0%,100%{transform:translateX(6px)}50%{transform:translateX(-6px)}}
+.ico-tap .ring{animation:tap 1.6s ease-out infinite;transform-origin:22px 16px}
+@keyframes tap{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.cue{position:absolute;z-index:6;display:flex;justify-content:center}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:100;pointer-events:all}
+#intro .half{position:absolute;left:0;right:0;background:var(--bg2);will-change:transform}
+#intro .top{top:0;height:52%;clip-path:polygon(0 0,100% 0,100% 92%,96% 97%,91% 93%,86% 99%,80% 94%,74% 98%,68% 92%,61% 99%,55% 95%,49% 100%,43% 93%,37% 98%,31% 94%,25% 99%,19% 92%,12% 97%,6% 93%,0 98%)}
+#intro .bot{bottom:0;height:52%;clip-path:polygon(0 6%,6% 1%,12% 5%,19% 0,25% 7%,31% 2%,37% 6%,43% 1%,49% 8%,55% 3%,61% 7%,68% 0,74% 6%,80% 2%,86% 7%,91% 1%,96% 5%,100% 2%,100% 100%,0 100%)}
+#intro .core{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:26px;text-align:center}
+.sticker{width:150px;height:150px;background:var(--ink);color:var(--yellow);display:grid;place-items:center;text-align:center;font-family:var(--serif);font-weight:600;font-size:24px;line-height:.92;animation:beat 1.1s ease-in-out infinite;
+  clip-path:polygon(50% 0,59% 13%,74% 5%,76% 21%,93% 20%,87% 35%,100% 44%,88% 55%,97% 70%,80% 72%,79% 89%,64% 83%,54% 98%,44% 85%,28% 95%,25% 78%,8% 80%,13% 64%,0 53%,12% 42%,4% 27%,21% 24%,22% 7%,38% 13%)}
+.sticker-wrap{filter:drop-shadow(0 0 0 var(--yellow));padding:3px;background:var(--yellow);clip-path:inherit}
+@keyframes beat{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.08) rotate(-3deg)}}
+#intro .ln{font-size:clamp(18px,2vw,24px);opacity:.75}
+
+/* ---------- escenas ---------- */
+.scene{position:relative;overflow:clip}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.copy{position:absolute;z-index:5;left:var(--gut);top:50%;transform:translateY(-50%);max-width:min(46vw,640px)}
+.copy.c{left:50%;transform:translate(-50%,-50%);text-align:center;max-width:90vw}
+.copy.top{top:clamp(88px,15vh,150px);transform:none}
+.copy.c.top{transform:translateX(-50%)}
+.scene .lab.k{display:block;margin-bottom:18px}
+
+/* escenas 1-2 · carpeta */
+#apertura{height:760vh}
+#apStage{background:var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+#apStage::after{content:"";position:absolute;inset:0;z-index:8;background:var(--bg);opacity:var(--fade,0);pointer-events:none}
+.apfb{display:none;position:absolute;right:8%;top:50%;transform:translateY(-50%);height:66%;border-radius:6px}
+.no-webgl #gl{display:none}.no-webgl .apfb{display:block}
+.apcap{opacity:0;transform:translateY(-50%) translateY(24px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.apcap.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
+#h1wrap{position:relative;display:inline-block;cursor:none}
+#h1wrap .hl{font-size:clamp(56px,10.5vw,184px)}
+.cue.scroll{left:50%;bottom:34px;transform:translateX(-50%)}
+.hs{position:absolute;left:0;top:0;z-index:7;opacity:0;pointer-events:none;transition:opacity .4s}
+.hs.on{opacity:1;pointer-events:auto}
+.hs .dot{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:var(--red);border:2px solid var(--tx);box-shadow:0 0 0 0 rgba(250,0,46,.6);animation:ping 1.8s infinite}
+.hs .dot::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--tx);transition:transform .3s}
+.hs.open .dot::after{transform:scale(.4)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(250,0,46,.55)}100%{box-shadow:0 0 0 18px rgba(250,0,46,0)}}
+.hs .card{position:absolute;left:22px;top:-22px;width:240px;background:var(--cream);color:var(--ink);border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.3;opacity:0;transform:translateY(8px) scale(.96);transform-origin:0 0;transition:opacity .3s,transform .3s;pointer-events:none}
+.hs .card b{display:block;font-family:var(--label);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;color:var(--red)}
+.hs.open .card{opacity:1;transform:none;pointer-events:auto}
+.hs.flip .card{left:auto;right:22px;transform-origin:100% 0}
+
+/* lupa de vidrio */
+.lens{position:fixed;z-index:90;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;overflow:hidden;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 -14px 30px rgba(255,255,255,.12),inset 0 18px 30px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.55)}
+.lens.on{opacity:1;transform:scale(1)}
+.lens .in{position:absolute;left:0;top:0;transform-origin:0 0;filter:url(#warp)}
+.lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(120% 80% at 30% 18%,rgba(255,255,255,.28),transparent 42%),radial-gradient(90% 60% at 70% 95%,rgba(255,255,255,.10),transparent 60%)}
+.lens.page .in{background-repeat:no-repeat}
+
+/* escena 3 · kit */
+#kit{height:100vh;height:100svh;min-height:640px}
+#kit .pin{position:relative}
+.pieces{position:absolute;inset:0;z-index:3;perspective:1600px}
+.pc{position:absolute;left:0;top:0;transform-style:preserve-3d;cursor:pointer;will-change:transform}
+.pc .face{position:relative;border-radius:4px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.9),0 8px 18px rgba(0,0,0,.5);backface-visibility:visible}
+.pc .face img{width:100%;height:100%;object-fit:cover}
+.pc .ring{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;transition:opacity .4s,transform .6s}
+.pc .ring svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.pc.sel .ring{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pc .ring text{font-family:var(--label);font-weight:700;font-size:7.4px;letter-spacing:.32em;fill:var(--tx);text-transform:uppercase}
+/* piezas sin archivo todavía (hechas en código, se reemplazan con Higgsfield o el PDF de impresión) */
+.stk{width:100%;height:100%;background:#fbf8f0;display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:10%;place-items:center}
+.stk i{display:grid;place-items:center;text-align:center;font-style:normal;font-family:var(--display);font-size:clamp(7px,.75vw,11px);line-height:.95;color:var(--ink);width:100%;aspect-ratio:1}
+.stk .s1{background:var(--ink);color:var(--yellow);font-family:var(--serif);font-weight:600;clip-path:polygon(50% 0,59% 13%,74% 5%,76% 21%,93% 20%,87% 35%,100% 44%,88% 55%,97% 70%,80% 72%,79% 89%,64% 83%,54% 98%,44% 85%,28% 95%,25% 78%,8% 80%,13% 64%,0 53%,12% 42%,4% 27%,21% 24%,22% 7%,38% 13%)}
+.stk .s2{background:var(--teal);border-radius:50%;border:2px solid var(--ink)}
+.stk .s3{grid-column:span 2;aspect-ratio:3.4;background:var(--pink);border-radius:999px;border:2px solid var(--ink)}
+.stk .s4{background:var(--yellow);border-radius:14px;border:2px solid var(--ink);transform:rotate(-8deg)}
+.stk .s5{background:var(--red);color:var(--cream);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.tcard{width:100%;height:100%;background:var(--blue);color:var(--cream);display:flex;flex-direction:column;justify-content:space-between;padding:12% 10%;border:6px solid var(--cream);border-radius:10px}
+.tcard b{font-family:var(--display);font-weight:400;font-size:clamp(14px,1.6vw,26px);line-height:.9}
+.tcard span{font-family:var(--serif);font-style:italic;font-size:clamp(10px,.9vw,14px)}
+.tcard .em{width:46%;aspect-ratio:1;border-radius:50%;background:var(--yellow);align-self:flex-end;display:grid;place-items:center;color:var(--ink);font-family:var(--display);font-size:clamp(9px,.9vw,14px)}
+.cue.tap{left:50%;bottom:30px;transform:translateX(-50%)}
+
+/* escena 4 · hojear */
+#hojear{padding:12vh 0 10vh;min-height:100vh}
+#hojear .hl{font-size:clamp(40px,6vw,104px)}
+#hojear .copy{position:relative;left:auto;top:auto;transform:none;text-align:center;margin:0 auto;max-width:90vw}
+.bookwrap{position:relative;display:flex;justify-content:center;margin-top:4vh;perspective:2400px;user-select:none;-webkit-user-select:none;z-index:3}
+.book{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.1,.2,1);touch-action:pan-y;cursor:grab}
+.book.dragging{cursor:grabbing}
+.book{rotate:x 16deg}
+.book::before{content:"";position:absolute;left:4%;right:4%;bottom:-6%;height:12%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.85),transparent 70%);filter:blur(10px);transform:translateZ(-2px);pointer-events:none}
+.leaf .pf::before,.leaf .pb::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.leaf .pf::after,.leaf .pb::after{z-index:2}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
+.leaf .pf,.leaf .pb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:100% 100%;background-color:var(--paper)}
+.leaf .pb{transform:rotateY(180deg)}
+.leaf .pf::after,.leaf .pb::after{content:"";position:absolute;inset:0;pointer-events:none}
+.leaf .pf::after{background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.14) 3%,rgba(255,255,255,.08) 9%,transparent 18%,transparent 88%,rgba(0,0,0,.08))}
+.leaf .pb::after{background:linear-gradient(270deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.14) 3%,rgba(255,255,255,.08) 9%,transparent 18%,transparent 88%,rgba(0,0,0,.08))}
+.leaf .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden}
+.bglow{position:absolute;left:-10%;right:-10%;top:-8%;bottom:-14%;background:radial-gradient(closest-side,rgba(250,240,220,.10),transparent);pointer-events:none;transform:translateZ(-4px)}
+.bshadow{position:absolute;left:0;right:0;bottom:-30px;height:40px;background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent);filter:blur(6px);pointer-events:none}
+.bprog{width:min(320px,60vw);height:2px;background:var(--line);margin:44px auto 0;position:relative;border-radius:2px;overflow:hidden}
+.bprog i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow);width:0;transition:width .6s}
+#hojear .cue{position:relative;margin-top:22px}
+.bk-blank{background:var(--paper)}
+.bk-back{background:var(--teal)}
+
+/* escena 5 · carrusel */
+#juegos{height:100vh;height:100svh;min-height:680px}
+.carousel{position:absolute;left:50%;top:63%;width:0;height:0;perspective:1800px;z-index:3;cursor:pointer}
+.ringpos{transform-style:preserve-3d}
+.ring3{transform-style:preserve-3d}
+.gcard{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);background:var(--c);backface-visibility:hidden;transition:filter .5s,opacity .5s;filter:brightness(.42) saturate(.8)}
+.gcard.on{filter:none}
+.gcard .lab{color:rgba(20,20,20,.65)}
+.gcard h3{font-family:var(--display);font-weight:400;font-size:clamp(22px,2vw,32px);line-height:.95;overflow-wrap:anywhere;hyphens:auto}
+.gcard p{font-family:var(--serif);font-style:italic;font-size:17px}
+.gcard .glyph{align-self:flex-end;width:62px;height:62px}
+.cue.tap2{left:50%;bottom:28px;transform:translateX(-50%)}
+
+/* cinta de texto: solo entre capítulos */
+.marquee{position:relative;z-index:4;overflow:hidden;border-block:1px solid var(--line);background:var(--bg)}
+.marquee .track{display:flex;width:max-content;animation:mq 34s linear infinite;padding:20px 0 16px}
+.marquee span{font-family:var(--display);font-size:clamp(28px,3.6vw,52px);letter-spacing:.01em;white-space:nowrap;padding-right:44px;color:var(--tx)}
+.marquee span b{color:var(--yellow);font-weight:400;padding-left:44px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* separador */
+#sep{height:240vh}
+#sep .half{position:absolute;top:0;bottom:0;width:50.5%;background:var(--teal);z-index:2;will-change:transform}
+#sep .half.l{left:0}#sep .half.r{right:0}
+#sep .copy{z-index:4;color:var(--ink)}
+#sep .lockup{font-family:var(--display);font-size:clamp(42px,7.4vw,128px);line-height:.9}
+#sep .iplogo{height:1.05em;width:auto;aspect-ratio:2.4;object-fit:cover;border-radius:.12em;vertical-align:-.12em;box-shadow:0 .08em .3em rgba(0,0,0,.25)}
+#sep .lockup i{font-family:var(--serif);font-style:italic;font-weight:400;display:inline-block;margin:0 .15em;font-size:.7em}
+#sep .ln{color:var(--ink);opacity:.85;max-width:22ch;margin:22px auto 0}
+#sep .lab{color:rgba(20,20,20,.6)}
+
+/* escena 6 · residuo */
+#residuo{height:520vh}
+#reStage{background:var(--bg)}
+#gl2,#reVideo{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;object-fit:cover}
+.recap{opacity:0;transition:opacity .7s}
+.recap.on{opacity:1}
+.meter{position:absolute;z-index:5;right:var(--gut);top:50%;transform:translateY(-50%);height:38vh;width:2px;background:var(--line)}
+.meter i{position:absolute;left:0;right:0;top:0;height:calc(var(--prog,0)*100%);background:var(--yellow)}
+.meter span{position:absolute;right:14px;transform:translateY(-50%);white-space:nowrap}
+.meter span:nth-of-type(1){top:0}.meter span:nth-of-type(2){top:33%}.meter span:nth-of-type(3){top:66%}.meter span:nth-of-type(4){top:100%}
+
+/* escena 7 · su sección */
+#seccion{min-height:100vh;padding:12vh 0 14vh}
+#seccion .hl,#marca .hl,#vale .hl{font-size:clamp(40px,6.4vw,112px)}
+#seccion .copy{position:relative;left:auto;top:auto;transform:none;text-align:center;margin:0 auto}
+.fan{position:relative;height:min(54vh,560px);margin-top:6vh;z-index:3}
+.mpage{position:absolute;left:50%;top:0;height:100%;aspect-ratio:595/842;container-type:inline-size;overflow:hidden;border-radius:3px;cursor:zoom-in;
+  box-shadow:0 40px 70px -24px rgba(0,0,0,.95),0 6px 14px rgba(0,0,0,.5);transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.mpage:nth-child(1){transform:translateX(-50%) translateX(-62%) rotate(-9deg) translateY(4%)}
+.mpage:nth-child(2){transform:translateX(-50%) translateY(-2%);z-index:2}
+.mpage:nth-child(3){transform:translateX(-50%) translateX(62%) rotate(9deg) translateY(4%)}
+.mpage:nth-child(1):hover{transform:translateX(-50%) translateX(-66%) rotate(-5deg) translateY(-6%)}
+.mpage:nth-child(2):hover{transform:translateX(-50%) translateY(-10%)}
+.mpage:nth-child(3):hover{transform:translateX(-50%) translateX(66%) rotate(5deg) translateY(-6%)}
+.mpage:hover{z-index:5;box-shadow:0 60px 90px -24px rgba(0,0,0,1),0 0 0 1px rgba(255,255,255,.08)}
+/* páginas: maquetas de la sección */
+.pa{background:#f4ecdc;padding:6% 6% 5%;display:flex;flex-direction:column;color:var(--ink)}
+.pa-band{background:var(--teal);border:.5cqw solid var(--ink);font-family:"Bebas Neue";font-size:4.6cqw;letter-spacing:.04em;padding:1.4cqw 2.4cqw .8cqw;transform:rotate(-1.5deg);align-self:flex-start}
+.pa-h{font-family:var(--display);font-weight:400;font-size:12cqw;line-height:.92;margin:6cqw 0 4cqw}
+.pa-h span{color:var(--red)}
+.sw{display:flex;gap:2cqw}
+.sw i{flex:1;aspect-ratio:1;border-radius:50%;background:var(--s);border:.5cqw solid var(--ink)}
+.sw-l{display:flex;justify-content:space-between;font-family:"Bebas Neue";font-size:4.2cqw;margin-top:1.4cqw}
+.pa-t{font-family:var(--serif);font-size:4.6cqw;line-height:1.3;margin-top:4cqw}
+.pa-game{margin-top:auto;border:.5cqw dashed var(--ink);border-radius:2cqw;padding:3cqw}
+.pa-game b{font-family:"Bebas Neue";font-weight:400;font-size:5cqw}
+.pa-items{display:flex;justify-content:space-around;margin-top:2cqw;font-size:5cqw}
+.pa-items span{display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.pa-items i{width:9cqw;height:13cqw;border-radius:2cqw 2cqw 1cqw 1cqw;background:#f8f8f6;border:.5cqw solid var(--ink)}
+.pa-items i.g{background:#a9ada3}.pa-items i.g2{background:#d6d8d0}
+.pb{background:var(--yellow);padding:6%;display:flex;flex-direction:column;color:var(--ink)}
+.pb-k{font-family:"Bebas Neue";font-size:5cqw;letter-spacing:.05em;background:var(--ink);color:var(--yellow);align-self:flex-start;padding:1cqw 2.4cqw .6cqw}
+.pb-h{font-family:"Bebas Neue";font-weight:400;font-size:15cqw;line-height:.86;margin:5cqw 0 4cqw}
+.pb-h span{color:var(--red)}
+.flow{list-style:none;counter-reset:f;display:flex;flex-direction:column;gap:1.6cqw}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:2.4cqw;font-weight:700;font-size:4.6cqw;background:#fff8e1;border:.5cqw solid var(--ink);border-radius:999px;padding:1.2cqw 3cqw 1.2cqw 1.2cqw}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:6.5cqw;height:6.5cqw;border-radius:50%;background:var(--teal);border:.5cqw solid var(--ink);font-family:var(--display);font-size:3.6cqw;flex:none}
+.pb-game{margin-top:auto;background:#fff;border:.5cqw solid var(--ink);border-radius:2cqw;padding:3cqw}
+.pb-game b{font-family:"Bebas Neue";font-weight:400;font-size:5cqw}
+.cols{display:flex;justify-content:space-between;margin-top:1.6cqw}
+.cols div{display:flex;flex-direction:column;gap:1.2cqw;font-size:4.2cqw;font-weight:600}
+.cols div:last-child{text-align:right}
+.pc2{background:#f491c1;padding:6%;display:flex;flex-direction:column;color:var(--ink)}
+.pc-k{font-family:"Bebas Neue";font-size:4.8cqw;letter-spacing:.05em;border-bottom:.5cqw solid var(--ink);padding-bottom:1.4cqw}
+.pc-photo{margin:5cqw auto 4cqw;width:46cqw;aspect-ratio:1;border-radius:50%;border:.7cqw solid var(--ink);background:repeating-linear-gradient(45deg,#f6efe0 0 3cqw,#ece2cc 3cqw 6cqw);display:grid;place-items:center;text-align:center;font-family:"Bebas Neue";font-size:6cqw;line-height:.95;box-shadow:2cqw 2cqw 0 var(--ink)}
+.pc-h{font-family:var(--serif);font-weight:600;font-size:7.4cqw;line-height:1.02}
+.pc-h span{font-style:italic}
+.pc-q{margin:4cqw 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1.8cqw}
+.pc-q li{font-size:4.2cqw;line-height:1.25;padding-left:5cqw;position:relative}
+.pc-q li::before{content:"→";position:absolute;left:0;font-weight:700}
+
+/* visor grande */
+.viewer{position:fixed;inset:0;z-index:95;background:rgba(8,7,6,.92);display:none;place-items:center;padding:6vh 4vw;cursor:zoom-out}
+.viewer.on{display:grid}
+.viewer .mpage{position:relative;left:auto;transform:none!important;height:min(86vh,150vw);cursor:zoom-out}
+
+/* escena 8 · mapa */
+#alcance{height:440vh}
+#alcance .pin{display:grid;place-items:center}
+.mapwrap{position:absolute;right:max(var(--gut),8vw);top:50%;transform:translateY(-50%);width:min(44vw,560px);z-index:3;transform-origin:50% 50%;perspective:1200px}
+.mapwrap svg{width:100%;height:auto;overflow:visible}
+.mapfold{transform-style:preserve-3d}
+.city circle.core{fill:var(--tx);transition:fill .5s}
+.city circle.glow{fill:var(--yellow);opacity:0;transition:opacity .6s}
+.city.on circle.core{fill:var(--yellow)}
+.city.on circle.glow{opacity:.35}
+.city text{font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.2em;fill:var(--mute);text-transform:uppercase;transition:fill .5s}
+.city.on text{fill:var(--tx)}
+.wave{fill:none;stroke:var(--yellow);stroke-width:1.2;opacity:0}
+.arc{fill:none;stroke:var(--yellow);stroke-width:1.4;stroke-dasharray:4 5;opacity:.85}
+.city.dg text{font-size:11px}
+.city.dg{transition:opacity .5s}.city.dg:not(.on){opacity:.3}
+
+/* escena 9 · stickers de reciclaje */
+#marca{min-height:100vh;padding:16vh 0 14vh}
+#marca .copy{position:relative;left:auto;top:auto;transform:none;text-align:center;margin:0 auto}
+.mocks{display:flex;justify-content:center;margin-top:7vh;position:relative;z-index:3;perspective:1200px}
+.ssheet.rs{width:min(46vw,520px);aspect-ratio:1.32;background:#fbf8f0;border-radius:12px;padding:clamp(16px,2.4vw,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);align-items:center;box-shadow:0 50px 80px -28px rgba(0,0,0,.95);color:var(--ink);transform:rotateX(14deg) rotate(-3deg)}
+.rs .s{position:relative;display:grid;place-items:center;text-align:center;height:100%;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),filter .45s;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.rs .s:hover,.rs .s.up{transform:translateY(-10px) rotate(-6deg) scale(1.06);filter:drop-shadow(0 16px 14px rgba(0,0,0,.35))}
+.rs .s>svg{width:72%;height:auto}
+.rs .bn{font-family:var(--display);font-size:clamp(11px,1.25vw,18px);line-height:.92;padding:6%}
+.rs .bn.sm{font-family:"Bebas Neue";font-size:clamp(11px,1.15vw,17px);letter-spacing:.06em}
+.rs .r1{grid-row:span 2;background:var(--teal);border-radius:50%;aspect-ratio:1;height:auto;width:100%;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--ink)}
+.rs .r2{background:var(--yellow);border:2px solid var(--ink);border-radius:14px}
+.rs .r3{grid-column:span 2;background:var(--ink);color:var(--yellow);border-radius:999px}
+.rs .r4,.rs .r6{background:#fff;border:2px solid var(--ink);border-radius:50%;aspect-ratio:1;height:auto;width:100%;grid-template-rows:1fr auto;align-content:center}
+.rs .code{position:relative;display:grid;place-items:center;width:100%}.rs .code svg{width:62%}.rs .code b{position:absolute;font-family:var(--display);font-size:clamp(11px,1.3vw,18px)}
+.rs small{font-family:"Bebas Neue";font-size:clamp(9px,.9vw,13px);line-height:1;margin-top:-10%}
+.rs .r5{background:var(--red);color:var(--cream);clip-path:polygon(50% 0,59% 13%,74% 5%,76% 21%,93% 20%,87% 35%,100% 44%,88% 55%,97% 70%,80% 72%,79% 89%,64% 83%,54% 98%,44% 85%,28% 95%,25% 78%,8% 80%,13% 64%,0 53%,12% 42%,4% 27%,21% 24%,22% 7%,38% 13%);aspect-ratio:1;height:auto;width:100%}
+.rs .r7{grid-column:span 2;background:var(--pink);border:2px solid var(--ink);border-radius:10px;transform:rotate(2deg)}
+
+/* escena 10 · el vale */
+#vale{min-height:100vh;padding:16vh 0 16vh;text-align:center}
+#vale .copy{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
+.coupon{position:relative;width:min(720px,90vw);aspect-ratio:2.05;margin:7vh auto 0;perspective:2000px;cursor:pointer;z-index:3}
+.coupon .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.1,.2,1)}
+.coupon.back .flip{transform:rotateY(180deg)}
+.cside{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;color:var(--ink);display:grid;grid-template-columns:1fr 28%;overflow:hidden;box-shadow:0 50px 90px -30px rgba(0,0,0,1)}
+.cside.b{transform:rotateY(180deg);grid-template-columns:1fr}
+.cside .main{background:var(--yellow);padding:5.5% 6%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.cside .stub{background:var(--red);color:var(--cream);display:grid;place-items:center;position:relative;border-left:2px dashed rgba(20,20,20,.45)}
+.cside .stub b{font-family:var(--display);font-weight:400;writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(18px,2.6vw,34px);letter-spacing:.02em}
+.cside .main::before,.cside .main::after{content:"";position:absolute;right:-14px;width:28px;height:28px;border-radius:50%;background:var(--bg);z-index:2}
+.cside .main::before{top:-14px}.cside .main::after{bottom:-14px}
+.vk{font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.vt{font-family:var(--display);font-size:clamp(30px,5.4vw,68px);line-height:.9}
+.vt em{font-style:normal;color:var(--red)}
+.vs{font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.7vw,22px)}
+.cside.b{background:var(--cream);padding:5% 6%;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.inc{list-style:none;columns:2;column-gap:28px;font-size:clamp(13px,1.35vw,17px);line-height:1.35;margin-top:10px}
+.inc li{break-inside:avoid;padding:5px 0 5px 22px;position:relative}
+.inc li::before{content:"✦";position:absolute;left:0;color:var(--red)}
+.numlink{align-self:flex-start;font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;color:var(--ink);padding:6px 0}
+.numlink:hover{color:var(--red)}
+.hablemos{display:inline-flex;align-items:center;gap:16px;margin-top:9vh;font-family:var(--display);font-size:clamp(30px,4.4vw,60px);line-height:1;padding:22px 44px 24px;border-radius:999px;background:var(--yellow);color:var(--ink);text-decoration:none;transition:background .3s,transform .3s,box-shadow .3s;position:relative;z-index:3}
+.hablemos:hover{background:var(--tx);transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(251,198,0,.4)}
+.hablemos svg{transition:transform .3s}.hablemos:hover svg{transform:translateX(6px)}
+footer{padding:40px var(--gut) 60px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line)}
+
+/* panel “Ver los números” */
+.scrim{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:97;width:min(560px,100vw);background:var(--bg2);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;padding:28px clamp(20px,3vw,40px) 60px}
+.panel.on{transform:none}
+.panel .x{position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg2);z-index:2}
+.panel .x:hover{border-color:var(--tx)}
+.panel h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:.95;margin:6px 0 6px}
+.panel h4{font-family:var(--label);font-weight:700;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:40px 0 14px}
+.panel .price{font-family:var(--display);font-size:clamp(56px,9vw,84px);color:var(--yellow);line-height:1;margin-top:28px}
+.panel .ln{font-size:20px;margin-top:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:15.5px}
+.tbl td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;padding-left:16px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:15px 30px 15px 0;font-weight:600;font-size:16px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:20px;color:var(--yellow);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 0 16px;color:rgba(243,236,223,.8);font-size:15.5px;line-height:1.5}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--label);font-weight:700;font-size:11.5px;letter-spacing:.12em;color:var(--yellow)}
+.src{font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.45}
+
+/* marcadores de asset (solo con ?slots) */
+.slot-tag{display:none}
+.show-slots .slot-tag{display:block;position:absolute;z-index:80;background:#ff0;color:#000;font:700 11px/1.2 var(--label);padding:4px 7px;border-radius:3px;letter-spacing:.04em;pointer-events:none}
+
+/* ---------- celular ---------- */
+@media (max-width:820px){
+  body{font-size:16px}
+  .logo span{display:none}
+  .cta{padding:5px 12px;font-size:12px}
+  .copy{left:var(--gut);right:var(--gut);max-width:none}
+  .copy.mtop{top:clamp(82px,13vh,120px);transform:none}
+  .apcap{transform:translateY(16px)}.apcap.on{transform:none}
+  #apStage::before,#reStage::before,#alcance .pin::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:4;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,rgba(13,12,11,.85) 55%,rgba(13,12,11,0))}
+  #h1wrap .hl{font-size:clamp(52px,16vw,90px)}
+  .hl{font-size:clamp(44px,13vw,76px)}
+  .hs .card{width:200px;font-size:14px}
+  #apertura{height:640vh}
+  .gcard p{font-size:15px}
+  .meter{display:none}
+  #residuo{height:420vh}
+  .fan{height:min(46vh,420px)}
+  .mpage:nth-child(1){transform:translateX(-50%) translateX(-44%) rotate(-8deg) translateY(6%)}
+  .mpage:nth-child(3){transform:translateX(-50%) translateX(44%) rotate(8deg) translateY(6%)}
+  .mapwrap{right:auto;left:50%;top:auto;bottom:8vh;transform:translateX(-50%);width:min(80vw,360px)}
+  .mocks{gap:16px}
+  .ssheet.rs{width:88vw;transform:rotate(-3deg)}
+  #sep .lockup{display:flex;flex-direction:column;align-items:center;gap:.08em}#sep .iplogo{height:1.25em}
+  .coupon{aspect-ratio:auto;height:min(78vh,560px)}
+  .cside{grid-template-columns:1fr;grid-template-rows:1fr 64px}
+  .cside .stub{border-left:0;border-top:2px dashed rgba(20,20,20,.45)}
+  .cside .stub b{writing-mode:horizontal-tb;transform:none;font-size:22px}
+  .cside .main::before,.cside .main::after{display:none}
+  .inc{columns:1}
+  .hud{bottom:12px;font-size:10px}
+  .hud.r{display:none}
+}
+@media (prefers-reduced-motion:reduce){.marquee .track,.sticker,.ico::after{animation:none}}
+
+/* =========== capítulo 1 · fotos reales =========== */
+#portada{height:560vh}
+#vida{height:230vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b0a09}
+.ly{position:absolute;inset:0;will-change:transform,opacity}
+.ly canvas{width:100%;height:100%;display:block}
+.ly img,.ly video{width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(11,10,9,.55)),linear-gradient(90deg,rgba(11,10,9,.62),transparent 46%)}
+.cap{position:absolute;z-index:5;left:max(var(--gut),calc((100vw - 1180px)/2));bottom:12vh;max-width:min(44vw,600px);opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.cap.on{opacity:1;transform:none}
+.cap .hl{font-size:clamp(52px,7.4vw,128px)}
+#portada .cue{left:50%;bottom:28px;transform:translateX(-50%)}
+/* páginas */
+#paginas{background:var(--bg)}
+.pstage{height:100vh;height:100svh;overflow:hidden;position:relative;display:flex;align-items:center}
+.ptrack{display:flex;align-items:center;gap:clamp(28px,5vw,90px);padding:0 max(var(--gut),calc((100vw - 1180px)/2));will-change:transform}
+.pcopy{flex:0 0 auto;width:min(34vw,440px)}
+.sp{flex:0 0 auto;width:min(72vw,1080px);perspective:1400px;margin:0}
+.sp .tilt{position:relative;border-radius:6px;overflow:hidden;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s;box-shadow:0 40px 80px -40px rgba(0,0,0,.9);cursor:zoom-in}
+.sp img{width:100%;aspect-ratio:2000/1131;object-fit:cover;display:block;-webkit-user-drag:none}
+.sp .tilt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sp video{width:100%;aspect-ratio:2000/1131;object-fit:cover;display:block}
+.sp.vid .tilt{cursor:default}
+.glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(40% 50% at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.22),transparent 70%);mix-blend-mode:screen}
+.tilt:hover .glare,.kimg:hover .glare{opacity:1}
+.sp figcaption{margin-top:16px;color:var(--mute)}
+.pbar{position:absolute;left:50%;bottom:34px;width:min(240px,40vw);height:2px;background:var(--line);transform:translateX(-50%);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--yellow)}
+/* zury */
+.zc{bottom:auto;top:50%;transform:translateY(-40%)}
+.zc.on{transform:translateY(-50%)}
+/* kit */
+#coleccion{padding:18vh max(var(--gut),calc((100vw - 1180px)/2)) 16vh}
+.kcopy{position:relative;left:auto;top:auto;transform:none;max-width:none;margin-bottom:7vh}
+.kgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.6vw,22px)}
+.kc{grid-column:span 2;margin:0}
+.kc.wide{grid-column:span 3}
+.kimg{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#141210;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;box-shadow:0 30px 60px -36px rgba(0,0,0,.9)}
+.kc.wide .kimg{aspect-ratio:16/10}
+.kimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .2s linear}
+.kc h3{margin-top:14px}
+.kc[data-k=swap] img.a{object-position:62% 50%}.kc[data-k=swap] img.b{object-position:30% 50%;opacity:0}
+.kc[data-k=peel] .kimg:hover img{transform:scale(1.06) rotate(-1.5deg)}
+.peel{position:absolute;right:0;bottom:0;width:0;height:0;background:linear-gradient(135deg,#f4efe4 45%,#d8d1c2 52%,rgba(0,0,0,.25) 56%,transparent 60%);border-top-left-radius:40% 30%;transition:width .5s cubic-bezier(.2,.7,.2,1),height .5s cubic-bezier(.2,.7,.2,1);box-shadow:-8px -8px 18px rgba(0,0,0,.25)}
+.kc[data-k=peel] .kimg:hover .peel,.kc[data-k=peel].on .peel{width:26%;height:26%}
+.kc[data-k=flip] .kimg{background:radial-gradient(70% 60% at 50% 40%,#23201c,#121110);perspective:1000px;display:grid;place-items:center}
+.kflip{width:52%;aspect-ratio:.7;position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.9,.3,1);transform:rotateY(-14deg) rotateX(8deg)}
+.kc[data-k=flip] .kimg:hover .kflip,.kc[data-k=flip].on .kflip{transform:rotateY(180deg) rotateX(0)}
+.kflip .tcard{position:absolute;inset:0;backface-visibility:hidden;box-shadow:0 30px 40px -20px rgba(0,0,0,.8)}
+.kflip .tcard.bk{transform:rotateY(180deg);background:var(--red)}
+.kflip .tcard b{font-size:clamp(16px,2vw,30px)}.kflip .tcard span{font-size:clamp(11px,1vw,15px)}.kflip .tcard .em{font-size:clamp(10px,1vw,15px)}
+.kc[data-k=depth] img{transform:scale(1.12)}
+@media (max-width:820px){
+  #portada{height:520vh}
+  .vig{background:linear-gradient(0deg,rgba(11,10,9,.85),transparent 55%)}
+  .cap{left:var(--gut);right:var(--gut);bottom:9vh;max-width:none}
+  .cap .hl{font-size:clamp(46px,13vw,80px)}
+  .zc{top:auto;bottom:9vh;transform:translateY(26px)}.zc.on{transform:none}
+  .pcopy{width:72vw}
+  .ptrack{gap:7vw}
+  .sp{width:165vw}
+  .sp img,.sp video{aspect-ratio:1.6}
+  .sp figcaption{margin-top:14px}
+  .kgrid{grid-template-columns:1fr 1fr}
+  .kc,.kc.wide{grid-column:span 2}
+  .kc:nth-child(n+3){grid-column:span 1}
+  .kc:last-child{grid-column:span 2}
+  .kc:last-child .kimg{aspect-ratio:16/10}
+}
+
+/* escena 9.5 · el tiraje */
+#tiraje{min-height:100vh;padding:16vh 0 16vh;text-align:center}
+#tiraje .copy{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
+#tiraje .hl{font-size:clamp(40px,6.4vw,112px)}
+.tgrid,.treach{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1120px;margin:9vh auto 0;padding:0 var(--gut);border-top:1px solid var(--line)}
+.treach{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;margin-top:7vh}
+.tstat{padding:30px 14px 4px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tstat+.tstat{border-left:1px solid var(--line)}
+.tn{font-family:var(--display);font-weight:400;font-size:clamp(32px,3.7vw,62px);line-height:.9;letter-spacing:-.01em;color:var(--tx);white-space:nowrap}
+.tn small{font-size:.42em;letter-spacing:0;margin-left:.18em}
+.treach .tn{font-size:clamp(40px,5vw,84px)}
+.tn.y{color:var(--yellow)}
+.tfund{position:relative;z-index:3;max-width:760px;margin:8vh auto 0;padding:0 var(--gut)}
+.tbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(243,236,223,.08)}
+.tbar i{display:block;height:100%;transform-origin:0 50%}
+.tbar .ta{width:34.25%;background:var(--yellow)}
+.tbar .tb{flex:1;background:repeating-linear-gradient(-45deg,rgba(243,236,223,.22) 0 6px,rgba(243,236,223,.08) 6px 12px)}
+.tleg{display:flex;flex-direction:column;gap:8px;margin-top:16px;font-family:var(--label);font-size:15px;color:var(--mute)}
+.tleg b{color:var(--tx);font-weight:700}
+.tleg .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+.tleg .dot.a{background:var(--yellow)}.tleg .dot.b{background:rgba(243,236,223,.35)}
+.tcirc{position:relative;z-index:3;max-width:980px;margin:10vh auto 0;padding:0 var(--gut)}
+.tchips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;font-family:var(--label);font-weight:600;font-size:15px;color:var(--tx);background:rgba(243,236,223,.03)}
+.chip svg{width:18px;height:18px;flex:0 0 auto;color:var(--mute)}
+.chip.city{border-color:rgba(251,198,0,.45)}.chip.city svg{color:var(--yellow)}
+.chip.ev svg{color:var(--pink)}
+@media (max-width:820px){
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tgrid .tstat:nth-child(3){border-left:0}
+  .tgrid .tstat:nth-child(n+3){border-top:1px solid var(--line)}
+  .tstat{padding:24px 8px 18px}
+  .tn{font-size:clamp(30px,9.6vw,48px)}
+  .treach .tn{font-size:clamp(28px,8.6vw,46px)}
+  .chip{font-size:14px;padding:9px 13px}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- Filtro de la lupa: deformación tipo vidrio (barril). El mapa se genera en JS. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="warp" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+    <feImage id="warpMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="0.09" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- ================= INTRO · pantalla de carga ================= -->
+<div id="intro" aria-live="polite">
+  <div class="half top"></div><div class="half bot"></div>
+  <div class="core">
+    <div class="sticker">great<br>for your<br>brain</div>
+    <p class="ln">Preparando la Edición 001…</p>
+  </div>
+</div>
+
+<header class="bar">
+  <a class="logo" href="#portada" aria-label="Tinta Digital por Inject Plast"><b>TINTA</b><i>Digital</i><span>× Inject Plast</span></a>
+  <a class="cta" href="#vale" id="toVale">Ver la propuesta <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+</header>
+<div class="hud l" id="hudL" hidden></div>
+
+<div class="lens" id="lens"><div class="in" id="lensIn"></div></div>
+
+<main>
+<!-- ================= CAPÍTULO 1 · LA REVISTA (fotos reales) ================= -->
+
+<!-- 1 · La carpeta → la revista → la primera página (transiciones de lado a lado y zoom que atraviesa) -->
+<section class="scene" id="portada" data-scene="01" data-name="La carpeta">
+  <div class="stage" id="pStage">
+    <div class="ly" id="L1" data-fx=".5" data-mfx=".66"><video id="vC" src="vid/carpeta.mp4" poster="vid/carpeta-poster.jpg" muted playsinline preload="auto" aria-label="La carpeta de Tinta Digital Magazine se abre y deja ver su interior, con los stickers al lado"></video></div>
+    <div class="ly" id="L2" data-fx=".5" data-mfx=".3"><img src="img/hf/carpeta-stickers.jpg" loading="lazy" alt="La carpeta abierta por dentro, My Dreams Board, con la lámina de stickers al lado"></div>
+    <div class="ly" id="L3" data-fx=".5" data-mfx=".68"><img src="img/hf/hero-revista.jpg" alt="La revista impresa con la portada del sobre: This is the offline update you need"></div>
+    <div class="ly" id="L4" data-fx=".5" data-mfx=".72"><img src="img/hf/spread-02-03.jpg" alt="Páginas 2 y 3: Porque hay pura vida fuera del scroll"></div>
+    <div class="vig"></div>
+    <div class="cap" data-a="0" data-b=".15">
+      <span class="lab k">Edición 001 · para Inject Plast</span>
+      <h1 class="hl">Cierra<br>las <em>apps.</em></h1><p class="ln">Abre esto.</p>
+    </div>
+    <div class="cap" data-a=".2" data-b=".4"><span class="lab k">La carpeta · por dentro</span><h2 class="hl">Por dentro,</h2><p class="ln">un plan.</p></div>
+    <div class="cap" data-a=".46" data-b=".6"><span class="lab k">La revista</span><h2 class="hl">Una <em>carta.</em></h2><p class="ln">Para tener entre las manos.</p></div>
+    <div class="cap" data-a=".8" data-b="1.01"><span class="lab k">Adentro</span><h2 class="hl">Ábrela<em>.</em></h2><p class="ln">Cero notificaciones.</p></div>
+    <div class="cue scroll" id="cueScroll"><div class="ico" aria-hidden="true"></div></div>
+  </div>
+</section>
+
+<!-- 2 · Las páginas reales, de un lado al otro (lupa + rotación con el mouse) -->
+<section class="scene" id="paginas" data-scene="02" data-name="Las páginas">
+  <div class="pstage" id="pgStage">
+    <div class="ptrack" id="ptrack">
+      <div class="pcopy"><span class="lab k">Por dentro</span><h2 class="hl">Pásala<em>.</em></h2><p class="ln">Una página a la vez.</p></div>
+      <figure class="sp" data-src="img/hf/spread-06-07.jpg"><div class="tilt"><img src="img/hf/spread-06-07.jpg" alt="Revista Tinta Digital abierta: Poder sin freno" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">Poder sin freno</figcaption></figure>
+      <figure class="sp" data-src="img/hf/spread-15-16.jpg"><div class="tilt"><img src="img/hf/spread-15-16.jpg" alt="Revista Tinta Digital abierta: Vale por…" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">Vale por…</figcaption></figure>
+      <figure class="sp" data-src="img/hf/spread-17-18.jpg"><div class="tilt"><img src="img/hf/spread-17-18.jpg" alt="Revista Tinta Digital abierta: Feed your mind" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">Feed your mind</figcaption></figure>
+      <figure class="sp" data-src="img/hf/spread-21-22.jpg"><div class="tilt"><img src="img/hf/spread-21-22.jpg" alt="Revista Tinta Digital abierta: ¿Te animas a este reto?" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">¿Te animas a este reto?</figcaption></figure>
+      <figure class="sp" data-src="img/hf/spread-27-28.jpg"><div class="tilt"><img src="img/hf/spread-27-28.jpg" alt="Revista Tinta Digital abierta: Which era are you actually in?" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">Which era are you actually in?</figcaption></figure>
+      <figure class="sp" data-src="img/hf/spread-29-30.jpg"><div class="tilt"><img src="img/hf/spread-29-30.jpg" alt="Revista Tinta Digital abierta: Cartas" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">Cartas</figcaption></figure>
+      <figure class="sp" data-src="img/hf/offline-game.jpg"><div class="tilt"><img src="img/hf/offline-game.jpg" alt="Revista Tinta Digital abierta: The Offline Game" loading="lazy" draggable="false"><i class="glare"></i></div><figcaption class="lab">The Offline Game</figcaption></figure>
+    </div>
+    <div class="pbar"><i id="pbar"></i></div>
+  </div>
+</section>
+
+<!-- 3 · Zury, offline -->
+<section class="scene" id="vida" data-scene="03" data-name="Offline">
+  <div class="stage" id="zStage">
+    <div class="ly" id="Z1" data-fx=".5" data-mfx=".46"><img src="img/hf/zury-leyendo.jpg" alt="Zury lee la revista sentada en el piso, con el celular boca abajo" loading="lazy"></div>
+    <div class="vig"></div>
+    <div class="cap zc"><span class="lab k">Offline Club</span><h2 class="hl">Menos <em>scroll.</em></h2><p class="ln">Más vida.</p></div>
+  </div>
+</section>
+
+<!-- 4 · El kit: cinco piezas, cada una reacciona distinto -->
+<section class="scene" id="coleccion" data-scene="04" data-name="El kit">
+  <div class="copy kcopy"><span class="lab k">El kit</span><h2 class="hl">Cinco <em>piezas.</em></h2><p class="ln">Ninguna se bota.</p></div>
+  <div class="kgrid">
+    <article class="kc wide" data-k="swap"><div class="kimg"><img class="a" src="img/hf/carpeta-v.jpg" alt="La carpeta cerrada en V" loading="lazy"><img class="b" src="img/hf/carpeta-stickers.jpg" alt="La carpeta abierta" loading="lazy"></div><h3 class="lab">La carpeta</h3></article>
+    <article class="kc wide" data-k="tilt"><div class="kimg"><img src="img/hf/hero-revista.jpg" alt="La revista" loading="lazy" style="object-position:70% 50%"><i class="glare"></i></div><h3 class="lab">La revista</h3></article>
+    <article class="kc" data-k="peel"><div class="kimg"><img src="img/hf/stickers.jpg" alt="La lámina de stickers" loading="lazy"><i class="peel"></i></div><h3 class="lab">Los stickers</h3></article>
+    <article class="kc" data-k="flip"><div class="kimg"><div class="kflip"><div class="tcard paper f"><span>Coleccionable</span><b>DREAM<br>BIG.</b><div class="em">TINTA</div></div><div class="tcard paper bk"><span>Edición 001</span><b>SCROLL<br>LESS.<br>DO MORE.</b><div class="em">✦</div></div></div></div><h3 class="lab">La tarjeta</h3></article>
+    <article class="kc" data-k="depth"><div class="kimg"><img src="img/hf/fanzine.jpg" alt="El fanzine Misiones" loading="lazy"></div><h3 class="lab">El fanzine</h3></article>
+  </div>
+</section>
+
+<!-- cinta entre capítulos -->
+<div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+
+<!-- ================= CAPÍTULO 2 · INJECT PLAST ================= -->
+<section class="scene" id="sep" data-scene="—" data-name="Capítulo 2">
+  <div class="pin">
+    <div class="half l"></div><div class="half r"></div>
+    <div class="copy c" id="sepCopy"><span class="lab k">Capítulo 2</span><div class="lockup">TINTA<i>×</i><img class="iplogo" src="img/injectplast.jpg" alt="Inject Plast"></div><p class="ln">Lo que esta revista puede hacer con Inject Plast.</p></div>
+  </div>
+</section>
+
+<!-- ESCENA 6 · Del residuo al producto
+     ASSET SLOT: Higgsfield #5 (residuos), #6 (producto real) y #7 (video residuo → producto, controlado por el scroll). -->
+<section class="scene" id="residuo" data-scene="06" data-name="Del residuo al producto">
+  <div class="pin" id="reStage">
+    <span class="slot-tag" style="left:16px;top:70px">ASSET 5–7 · residuo → producto (video con scroll)</span>
+    <canvas id="gl2" aria-label="Un montón de plástico usado se tritura, se funde y se convierte en un balde reciclado"></canvas>
+    <video id="reVideo" muted playsinline preload="auto" style="display:none"></video>
+    <div class="copy recap mtop" data-re data-a="0" data-b=".52"><span class="lab k">Inject Plast</span><h2 class="hl">Mal <em>contado.</em></h2><p class="ln">El plástico tiene un problema de comunicación.</p></div>
+    <div class="copy recap mtop" data-re data-a=".6" data-b="1.01"><span class="lab k">Inject Plast</span><h2 class="hl">El gris</h2><p class="ln">es la prueba, no la mancha.</p></div>
+    <div class="meter" aria-hidden="true"><i></i><span class="lab">Se recolecta</span><span class="lab">Se tritura</span><span class="lab">Se funde</span><span class="lab">Vuelve</span></div>
+  </div>
+</section>
+
+<!-- ESCENA 7 · Su sección
+     ASSET SLOT: Higgsfield #8 · revista abierta en cada página (cuando estén diseñadas); foto real de Andrea. -->
+<section class="scene" id="seccion" data-scene="07" data-name="Su sección">
+  <div class="geo" style="--o:.07;right:-14vw;top:10vh;width:50vw" data-geo="circle" data-c="#ff7fc2" data-speed="-.12"></div>
+  <div class="copy c"><span class="lab k">Su sección</span><h2 class="hl">Contenido,</h2><p class="ln">no aviso.</p></div>
+  <div class="fan" id="fan">
+    <div class="mpage pa paper" data-zoom>
+      <div class="pa-band">INNOVACIÓN CIRCULAR</div>
+      <h3 class="pa-h">¿Sucio?<br><span>No: reciclado.</span></h3>
+      <div class="sw"><i style="--s:#f6f5f0"></i><i style="--s:#dcddd6"></i><i style="--s:#bfc2b9"></i><i style="--s:#a1a69c"></i><i style="--s:#848a80"></i></div>
+      <div class="sw-l"><span>virgen</span><span>reciclado</span></div>
+      <p class="pa-t">Cuando el plástico vuelve a nacer, trae los colores de sus vidas anteriores. Ese gris no es mugre: es su historia.</p>
+      <div class="pa-game"><b>JUEGO · ¿Cuál es reciclado?</b><div class="pa-items"><span><i></i>☐</span><span><i class="g"></i>☐</span><span><i class="g2"></i>☐</span></div></div>
+    </div>
+    <div class="mpage pb paper" data-zoom>
+      <div class="pb-k">ASÍ RENACE EL PLÁSTICO</div>
+      <h3 class="pb-h">De lo que botas<br>a lo que <span>usas.</span></h3>
+      <ol class="flow"><li>Se recolecta</li><li>Se clasifica</li><li>Se tritura</li><li>Se funde e inyecta</li><li>Nace un producto nuevo</li></ol>
+      <div class="pb-game"><b>UNE CON UNA LÍNEA</b><div class="cols"><div><span>Tapitas</span><span>Envases</span><span>Baldes rotos</span></div><div><span>Sillas</span><span>Jabas</span><span>Macetas</span></div></div></div>
+    </div>
+    <div class="mpage pc2 paper" data-zoom>
+      <div class="pc-k">ENTREVISTA · MUJERES QUE EMPRENDEN</div>
+      <div class="pc-photo"><span>foto de<br>Andrea</span></div>
+      <h3 class="pc-h">Andrea, la gerente que <span>fabrica con lo que otros botan.</span></h3>
+      <ul class="pc-q"><li>¿Cómo llegaste a fabricar con plástico reciclado?</li><li>¿Qué es lo que más malentienden tus clientes?</li><li>Un consejo para quien quiere emprender con impacto.</li></ul>
+    </div>
+  </div>
+</section>
+<div class="viewer" id="viewer"></div>
+
+<!-- ESCENA 8 · Hasta dónde llega  (sin cifras: los números viven en el panel)
+     ASSET SLOT (opcional): Higgsfield #11 · la revista en una librería universitaria. -->
+<section class="scene" id="alcance" data-scene="08" data-name="Hasta dónde llega">
+  <div class="pin">
+    <div class="geo" style="--o:.06;left:-12vw;top:20vh;width:44vw" data-geo="cut" data-c="#fbc600" data-speed="-.1"></div>
+    <div class="copy mtop"><span class="lab k">Hasta dónde llega</span><h2 class="hl">En las <em>manos.</em></h2><p class="ln">Y en millones de pantallas.</p></div>
+    <div class="mapwrap" id="mapwrap"><div class="mapfold" id="mapfold"><svg id="map" viewBox="-40 -40 700 760" aria-label="Mapa de Ecuador con Quito, Guayaquil y Cuenca, que se amplía a América Latina: Bogotá, Ciudad de México, Lima, La Paz y Santiago"></svg></div></div>
+  </div>
+</section>
+
+<!-- ESCENA 9 · Stickers de reciclaje (sin marca: la marca no va dentro de Tinta)
+     ASSET SLOT (opcional): Higgsfield #9 · hoja de stickers de reciclaje impresa, fotografiada real. -->
+<section class="scene" id="marca" data-scene="09" data-name="Stickers que separan">
+  <div class="geo" style="--o:.07;left:50%;top:30%;width:70vw;transform:translateX(-50%)" data-geo="circle" data-c="#00c2ad" data-speed="-.08"></div>
+  <div class="copy c"><span class="lab k">En el kit</span><h2 class="hl">Pégalo<em>.</em></h2><p class="ln">Separar también puede verse bien.</p></div>
+  <div class="mocks" id="mocks">
+    <div class="ssheet rs paper" id="rsheet">
+      <div class="s r1"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 18 L58 18 L70 38"/><path d="M64 26 L70 38 L57 39"/><path d="M80 58 L72 74 L50 74"/><path d="M58 66 L50 74 L58 82"/><path d="M30 74 L20 58 L32 38"/><path d="M22 44 L32 38 L36 50"/></g></svg></div>
+      <div class="s r2"><div class="bn">SEPÁ<br>RAME</div></div>
+      <div class="s r3"><div class="bn">ESTO VUELVE.</div></div>
+      <div class="s r4"><div class="code"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 18 L58 18 L70 38"/><path d="M64 26 L70 38 L57 39"/><path d="M80 58 L72 74 L50 74"/><path d="M58 66 L50 74 L58 82"/><path d="M30 74 L20 58 L32 38"/><path d="M22 44 L32 38 L36 50"/></g></svg><b>2</b></div><small>HDPE</small></div>
+      <div class="s r5"><div class="bn">SEGUNDA<br>VIDA</div></div>
+      <div class="s r6"><div class="code"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 18 L58 18 L70 38"/><path d="M64 26 L70 38 L57 39"/><path d="M80 58 L72 74 L50 74"/><path d="M58 66 L50 74 L58 82"/><path d="M30 74 L20 58 L32 38"/><path d="M22 44 L32 38 L36 50"/></g></svg><b>5</b></div><small>PP</small></div>
+      <div class="s r7"><div class="bn sm">LÁVALO · SEPÁRALO · DEVUÉLVELO</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ESCENA 9.5 · El tiraje y dónde circula -->
+<section class="scene" id="tiraje" data-scene="09b" data-name="El tiraje">
+  <div class="geo" style="--o:.06;right:-12vw;top:8vh;width:42vw" data-geo="cut" data-c="#00c2ad" data-speed="-.1"></div>
+  <div class="copy c"><span class="lab k">La Edición 001</span><h2 class="hl">En <em>papel.</em></h2><p class="ln">Y en la calle.</p></div>
+
+  <div class="tgrid">
+    <div class="tstat"><b class="tn" data-to="1500">1.500</b><span class="lab">kits impresos</span></div>
+    <div class="tstat"><b class="tn" data-to="7300" data-pre="$">$7.300</b><span class="lab">producirlos · ≈ $4,87 por kit</span></div>
+    <div class="tstat"><b class="tn y" data-to="12" data-pre="$">$12</b><span class="lab">precio al público</span></div>
+    <div class="tstat"><b class="tn" data-to="2000">2.000</b><span class="lab">la meta en ejemplares</span></div>
+  </div>
+
+  <div class="tfund" aria-label="Cómo se cubren los $7.300 de producción">
+    <div class="tbar"><i class="ta"></i><i class="tb"></i></div>
+    <div class="tleg">
+      <span><em class="dot a"></em><b>$2.500</b> aliada fundadora · cerca de un tercio</span>
+      <span><em class="dot b"></em>el resto: un segundo auspiciante (lo estamos buscando) y la venta</span>
+    </div>
+  </div>
+
+  <div class="tcirc">
+    <span class="lab k">Dónde circula</span>
+    <div class="tchips">
+      <span class="chip city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>Quito</span><span class="chip city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>Guayaquil</span><span class="chip city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>Cuenca</span>
+    </div>
+    <div class="tchips">
+      <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 17v3" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Venta en línea</span><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11v5c3 2.4 9 2.4 12 0v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Librerías universitarias</span><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Tiendas independientes</span><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6l3 3" stroke="currentColor" stroke-width="1.8"/></svg>Papelerías</span>
+    </div>
+    <div class="tchips">
+      <span class="chip ev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Lanzamiento con aliados, clientes, colaboradores y comunidad</span>
+    </div>
+  </div>
+
+  <div class="treach">
+    <div class="tstat"><b class="tn" data-to="149000">149.000</b><span class="lab">personas en la comunidad</span></div>
+    <div class="tstat"><b class="tn y" data-to="5" data-pre="+"><span class="v">+5</span><small>millones</small></b><span class="lab">de audiencia digital</span></div>
+  </div>
+</section>
+
+<!-- ESCENA 10 · El vale (sin precio en la cara: vive en el panel) -->
+<section class="scene" id="vale" data-scene="10" data-name="El vale">
+  <div class="geo" style="--o:.08;left:-10vw;top:12vh;width:40vw" data-geo="burst" data-c="#fbc600" data-speed="-.15"></div>
+  <div class="geo" style="--o:.06;right:-10vw;bottom:6vh;width:36vw" data-geo="circle" data-c="#fa002e" data-speed=".15"></div>
+  <div class="copy c"><span class="lab k">El vale</span><h2 class="hl">Vale <em>por</em></h2><p class="ln">lo que empieza con esta edición.</p></div>
+  <div class="coupon" id="coupon" role="button" tabindex="0" aria-label="Voltear el vale">
+    <div class="flip">
+      <div class="cside f paper">
+        <div class="main">
+          <span class="vk">Tinta Digital Magazine · Edición 001</span>
+          <div class="vt">Aliada<br><em>fundadora</em></div>
+          <span class="vs">Válido para Inject Plast. Intransferible, como el gris.</span>
+        </div>
+        <div class="stub"><b>VALE POR</b></div>
+      </div>
+      <div class="cside b paper">
+        <span class="vk">Incluye</span>
+        <ul class="inc">
+          <li>Su sección dentro de la revista</li>
+          <li>Exclusividad en su categoría</li>
+          <li>Sello en la carpeta</li>
+          <li>Presencia en el lanzamiento</li>
+          <li>Difusión en las redes de Tinta</li>
+          <li>Revistas para su equipo</li>
+          <li>Un reporte de impacto</li>
+        </ul>
+        <button class="numlink" data-open-panel>Ver los números</button>
+      </div>
+    </div>
+  </div>
+  <div class="cue" style="justify-content:center;margin-top:20px"><svg class="ico-tap" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring" cx="22" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/><path d="M19 30V17a3 3 0 016 0v7l5 1.4a3 3 0 012.1 3.6L31 34H20.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+  <a class="hablemos" href="https://www.instagram.com/tintadigitaal/" target="_blank" rel="noopener">Hablemos <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 17h24M19 8l9 9-9 9" fill="none" stroke="currentColor" stroke-width="3"/></svg></a>
+</section>
+</main>
+
+<footer><span class="lab">Tinta Digital Magazine · Edición 001</span><span class="lab">Dream big. Scroll less. Do more.</span></footer>
+
+<!-- ================= Capa de detalle: Ver los números ================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-label="Ver los números" aria-hidden="true">
+  <button class="x" id="panelX" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <span class="lab">Ver los números</span>
+  <h3>Aliada fundadora<br>de la Edición 001</h3>
+  <div class="price">$2.500</div>
+  <p class="ln">Imprime 500 revistas más.</p>
+
+  <h4>Cómo se financia la edición</h4>
+  <table class="tbl">
+    <tr><td>Aporte de Inject Plast</td><td>$2.500</td></tr>
+    <tr><td>Segunda marca aliada</td><td>En conversación</td></tr>
+    <tr><td>Venta al público</td><td>El resto</td></tr>
+  </table>
+
+  <h4>El problema</h4>
+  <table class="tbl">
+    <tr><td>Residuos plásticos al año en Ecuador</td><td>627.000 t</td></tr>
+    <tr><td>Recuperadas por recicladores de base</td><td>48.000 t</td></tr>
+    <tr><td>Vuelve a la cadena</td><td>≈ 8 %</td></tr>
+  </table>
+  <p class="src">Fuente: Plataforma Nacional de Acción por los Plásticos (NPAP Ecuador), vía revista Vistazo.</p>
+
+  <h4>Preguntas</h4>
+  <div class="faq">
+    <details><summary>¿Por qué cuesta $12?</summary><p>Cuando se vende en una librería o tienda, ellas se quedan entre el 30 % y el 40 % (editoriales independientes en El Universo). De $12 llegan entre $7,20 y $8,40; descontado el kit, quedan entre $2,33 y $3,53 por revista para diseño, contenido y promoción. Los auspicios cubren la impresión para que el precio no deje fuera a los jóvenes.</p></details>
+    <details><summary>¿Quién más auspicia?</summary><p>Una segunda marca de otro sector. Inject Plast sería la única de reciclaje y plásticos.</p></details>
+    <details><summary>¿Inject Plast aprueba lo que se publica?</summary><p>Sí, nada se imprime sin su visto bueno.</p></details>
+    <details><summary>¿Cómo sabremos si funcionó?</summary><p>Reporte al cierre: ejemplares vendidos y distribuidos, alcance en redes y respuestas de la comunidad.</p></details>
+  </div>
+
+  <h4>Del sí a la imprenta</h4>
+  <ol class="steps"><li>Definimos la sección</li><li>Entrevista con Andrea</li><li>Diseño y aprobación</li><li>Impresión</li><li>Lanzamiento</li><li>Reporte de impacto</li></ol>
+</aside>
+
+<script>
+/* ===== Assets de Higgsfield: cuando lleguen, se ponen aquí y la página los usa ===== */
+window.ASSETS={
+  aperturaVideo:null,   /* #3 video carpeta cerrada → abierta (se controla con el scroll) */
+  residuoVideo:null,    /* #7 video residuo → producto (se controla con el scroll) */
+  kit:{carpeta:null,revista:null,stickers:null,tarjeta:null,fanzine:null}, /* #4 PNG recortados */
+  andrea:null           /* foto real de Andrea para la página de la entrevista */
+};
+if(/[?&]slots/.test(location.search))document.documentElement.classList.add('show-slots');
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mobile=()=>innerWidth<=820;
+const touch=matchMedia('(hover:none)').matches;
+gsap.registerPlugin(ScrollTrigger);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- formas de fondo ---------- */
+function burstPts(n,r1,r2){let s='';for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=i/(n*2)*Math.PI*2-Math.PI/2;s+=(50+Math.cos(a)*r).toFixed(1)+','+(50+Math.sin(a)*r).toFixed(1)+' '}return s}
+$$('.geo').forEach(g=>{
+  const c=g.dataset.c,t=g.dataset.geo;let svg='';
+  if(t==='circle')svg=`<circle cx="50" cy="50" r="48" fill="${c}"/>`;
+  if(t==='burst')svg=`<polygon points="${burstPts(14,48,36)}" fill="${c}"/>`;
+  if(t==='cut')svg=`<path d="M6 18 L40 4 L58 14 L88 8 L96 40 L84 62 L92 90 L52 96 L30 84 L4 88 L12 58 Z" fill="${c}"/>`;
+  g.innerHTML=`<svg viewBox="0 0 100 100">${svg}</svg>`;
+  gsap.to(g,{yPercent:(+g.dataset.speed||0)*100,rotate:(+g.dataset.speed||0)*40,ease:'none',scrollTrigger:{trigger:g.parentElement,start:'top bottom',end:'bottom top',scrub:true}});
+});
+
+/* ---------- cinta ---------- */
+const words=['ÁBRELA','JUEGA','ESCRIBE','PEGA','PIENSA','APRENDE','GUARDA','VUELVE'];
+let mq='';for(let k=0;k<2;k++)words.forEach(w=>mq+=`<span>${w}<b>✦</b></span>`);
+$('#mq').innerHTML=mq+mq;
+
+/* ---------- intro ---------- */
+let ready=false;
+/* los videos se reproducen solos al llegar a cada escena */
+const vC=document.getElementById('vC');
+function playV(v,from){try{v.currentTime=from||0}catch(e){}const pp=v.play();if(pp)pp.catch(()=>{})}
+if(vC.readyState>=2)ready=true;else{vC.addEventListener('loadeddata',()=>ready=true,{once:true});vC.addEventListener('error',()=>ready=true,{once:true})}
+setTimeout(()=>ready=true,3500);
+const t0=performance.now();
+function tryOpen(){const el=performance.now()-t0;if((ready&&document.fonts.status==='loaded'&&el>1700)||el>7000)openIntro();else requestAnimationFrame(tryOpen)}
+function openIntro(){
+  playV(vC,0);
+  const tl=gsap.timeline({onComplete:()=>{$('#intro').remove();document.body.classList.remove('locked');ScrollTrigger.refresh()}});
+  tl.to('#intro .core',{opacity:0,scale:.96,duration:.35})
+    .to('#intro .top',{yPercent:-102,duration:1.1,ease:'power3.inOut'},'<.15')
+    .to('#intro .bot',{yPercent:102,duration:1.1,ease:'power3.inOut'},'<')
+    .from('#portada .cap.on>*',{y:40,opacity:0,duration:1,stagger:.08,ease:'power3.out'},'<.4');
+}
+scrollTo(0,0);requestAnimationFrame(tryOpen);
+
+/* ---------- etiqueta de escena ---------- */
+const hud=$('#hudL');
+$$('[data-scene]').forEach(s=>ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:e=>{if(e.isActive)hud.innerHTML=s.dataset.scene==='—'?`<b>Capítulo 2</b> · Inject Plast`:`<b>${s.dataset.scene}</b> / 10 · ${s.dataset.name}`}}));
+gsap.to('#cueScroll',{opacity:0,scrollTrigger:{trigger:'#portada',start:'top top',end:'+=300',scrub:true}});
+
+/* ---------- titulares: entran al llegar ---------- */
+$$('#coleccion .kcopy,#seccion .copy,#alcance .copy,#marca .copy,#tiraje .copy,#vale .copy').forEach(c=>{
+  gsap.from(c.children,{y:50,opacity:0,duration:1.1,ease:'power3.out',stagger:.08,scrollTrigger:{trigger:c,start:'top 82%'}});
+});
+
+/* ---------- lupa de vidrio ---------- */
+(function warpMap(){
+  const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d');const im=x.createImageData(n,n);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/(n-1)*2-1,v=j/(n-1)*2-1,r=Math.hypot(u,v),k=r<1?Math.pow(r,2.2)*(1-r*.15):0;
+    const p=(j*n+i)*4;im.data[p]=128-u*k*127;im.data[p+1]=128-v*k*127;im.data[p+2]=128;im.data[p+3]=255}
+  x.putImageData(im,0,0);$('#warpMap').setAttribute('href',cv.toDataURL());
+})();
+const lens=$('#lens'),lensIn=$('#lensIn');let lensMode=null;const LZ=200;
+function lensAt(cx,cy){lens.style.transform=`translate(${cx}px,${cy}px) scale(${lens.classList.contains('on')?1:.6})`;lens.style.left='0';lens.style.top='0'}
+/* ---------- puntos sobre la carpeta ---------- */
+$$('.hs .dot').forEach(d=>d.addEventListener('click',e=>{const hs=d.parentElement;const o=hs.classList.contains('open');$$('.hs').forEach(h=>h.classList.remove('open'));if(!o)hs.classList.add('open');e.stopPropagation()}));
+addEventListener('click',()=>$$('.hs').forEach(h=>h.classList.remove('open')));
+
+/* =========== capítulo 1 · fotos reales =========== */
+/* encuadre: object-fit cover con foco distinto en móvil; devuelve un punto de la foto en px de pantalla */
+function frame(ly){const im=ly.querySelector('img,video');const fx=mobile()?+(ly.dataset.mfx||.5):+(ly.dataset.fx||.5);im.style.objectPosition=`${fx*100}% 50%`;ly._fx=fx}
+function pt(ly,u,v){const im=ly.querySelector('img'),W=ly.clientWidth,H=ly.clientHeight,iw=im.naturalWidth||2000,ih=im.naturalHeight||1131;
+  const k=Math.max(W/iw,H/ih),dw=iw*k,dh=ih*k;return[(W-dw)*ly._fx+u*dw,(H-dh)*.5+v*dh]}
+const L=['#L1','#L2','#L3','#L4'].map(s=>$(s));
+function caps(stage,p){stage.querySelectorAll('.cap[data-a]').forEach(c=>c.classList.toggle('on',p>=+c.dataset.a&&p<+c.dataset.b))}
+let ptl,rOn=false,cOn=true;
+/* la revista empieza a abrirse cuando entra; si vuelves arriba, la carpeta se vuelve a abrir */
+function vidPortada(p){
+  if(p<.05&&!cOn){cOn=true;playV(vC,0)}
+  if(p>.3)cOn=false;
+}
+function buildPortada(){
+  if(ptl){ptl.scrollTrigger.kill();ptl.kill()}
+  L.forEach(frame);
+  gsap.set(L,{clearProps:'transform,opacity'});
+  /* el zoom atraviesa el sobre de la portada y sale por el mismo sobre en la página 3 */
+  const [ax,ay]=pt(L[2],.675,.565),[bx,by]=pt(L[3],.70,.556);
+  gsap.set(L[2],{transformOrigin:`${ax}px ${ay}px`});gsap.set(L[3],{transformOrigin:`${bx}px ${by}px`,opacity:0,scale:5});
+  gsap.set([L[1],L[2]],{xPercent:100});
+  const m=mobile();
+  ptl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#portada',start:'top top',end:'bottom bottom',scrub:.6,onUpdate:s=>{caps($('#pStage'),s.progress);vidPortada(s.progress)}}});
+  gsap.set(L[1],{display:'none'});
+  if(m)ptl.fromTo(vC,{objectPosition:`${+L[0].dataset.mfx*100}% 50%`},{objectPosition:'82% 50%',duration:.12},.24);
+  /* de un lado al otro: la carpeta abierta sale y entra la revista */
+  ptl.to(L[0],{xPercent:-100,ease:'power2.inOut',duration:.14},.42)
+     .to(L[2],{xPercent:0,ease:'power2.inOut',duration:.14},.42)
+     /* zoom que atraviesa */
+     .to(L[2],{scale:6,ease:'power3.in',duration:.16},.6)
+     .to(L[2],{opacity:0,duration:.03},.74)
+     .to(L[3],{opacity:1,duration:.03},.735)
+     .to(L[3],{scale:1,ease:'power3.out',duration:.18},.75)
+     .to({},{duration:.07},.93);
+  caps($('#pStage'),0);
+}
+L.forEach(l=>{const im=l.querySelector('img');if(im&&!im.complete)im.addEventListener('load',()=>ScrollTrigger.refresh(),{once:true})});
+buildPortada();
+
+/* páginas: recorrido lateral */
+const track=$('#ptrack'),sps=$$('.sp');
+let htw;
+function buildPaginas(){
+  if(htw){htw.scrollTrigger.kill();htw.kill()}
+  const dist=()=>Math.max(0,track.scrollWidth-innerWidth);
+  htw=gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#paginas',pin:'#pgStage',start:'top top',end:()=>'+='+dist(),scrub:.6,invalidateOnRefresh:true,
+    onUpdate:s=>{$('#pbar').style.width=(s.progress*100)+'%';depth()}}});
+}
+function depth(){const cx=innerWidth/2;sps.forEach(f=>{const r=f.getBoundingClientRect();const d=clamp((r.left+r.width/2-cx)/Math.max(innerWidth,r.width),-1.2,1.2);
+  f.style.transform=`rotateY(${-d*14}deg) scale(${1-Math.min(Math.abs(d),1)*.1})`;f.style.opacity=1-Math.min(Math.abs(d),1)*.35})}
+buildPaginas();depth();
+
+/* rotación con el mouse + reflejo (páginas y revista del kit) */
+function tilt(el,max){if(touch)return;const host=el;
+  host.addEventListener('pointermove',e=>{const r=host.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    host.style.transform=`perspective(1200px) rotateY(${(x-.5)*max}deg) rotateX(${(.5-y)*max}deg) translateZ(18px)`;host.style.boxShadow=`${(.5-x)*40}px ${30+(.5-y)*20}px 70px -30px rgba(0,0,0,.95)`;
+    host.style.setProperty('--gx',x*100+'%');host.style.setProperty('--gy',y*100+'%')});
+  host.addEventListener('pointerleave',()=>{host.style.transform='';host.style.boxShadow=''})}
+$$('.sp .tilt').forEach(t=>tilt(t,7));
+/* lupa de vidrio sobre las páginas: con mouse al pasar; con el dedo, manteniendo presionada la página */
+$$('.sp .tilt').forEach(t=>{const src=t.closest('.sp').dataset.src;if(!src)return;
+  function show(cx,cy,up){const r=t.getBoundingClientRect(),s=2.4,x=clamp(cx-r.left,0,r.width),y=clamp(cy-r.top,0,r.height);
+    if(lensMode!=='sp'||lensIn.dataset.src!==src){lensMode='sp';lens.classList.add('page','on');lensIn.innerHTML='';lensIn.dataset.src=src;lensIn.style.backgroundImage=`url(${src})`;lensIn.style.backgroundSize='100% 100%'}
+    lensIn.style.width=r.width+'px';lensIn.style.height=r.height+'px';
+    lensIn.style.transform=`translate(${LZ/2}px,${LZ/2}px) scale(${s}) translate(${-x}px,${-y}px)`;
+    lens.style.transform=`translate(${cx}px,${cy-(up||0)}px)`}
+  function hide(){if(lensMode==='sp'){lens.classList.remove('on');lensMode=null}}
+  t.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX,e.clientY)});
+  t.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+  /* táctil: si el dedo se queda quieto un instante, aparece la lupa encima del dedo y lo sigue */
+  let hold=null,on=false,sx=0,sy=0;
+  t.addEventListener('touchstart',e=>{const q=e.touches[0];sx=q.clientX;sy=q.clientY;clearTimeout(hold);
+    hold=setTimeout(()=>{on=true;show(sx,sy,110)},260)},{passive:true});
+  t.addEventListener('touchmove',e=>{const q=e.touches[0];
+    if(on){e.preventDefault();show(q.clientX,q.clientY,110)}
+    else if(Math.hypot(q.clientX-sx,q.clientY-sy)>10)clearTimeout(hold)},{passive:false});
+  const end=()=>{clearTimeout(hold);if(on){on=false;hide()}};
+  t.addEventListener('touchend',end);t.addEventListener('touchcancel',end);
+  t.addEventListener('contextmenu',e=>{if(on)e.preventDefault()});
+});
+
+/* Zury: el zoom sale desde la revista que tiene en las manos */
+const Z=$('#Z1');let ztl;
+function buildVida(){if(ztl){ztl.scrollTrigger.kill();ztl.kill()}frame(Z);gsap.set(Z,{clearProps:'transform'});const [zx,zy]=pt(Z,.48,.6);
+  ztl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#vida',start:'top top',end:'bottom bottom',scrub:.6,onUpdate:s=>$('#vida .cap').classList.toggle('on',s.progress>.45)}})
+   .fromTo(Z,{scale:2.4,transformOrigin:`${zx}px ${zy}px`},{scale:1,duration:1,ease:'power2.out'})}
+buildVida();
+
+/* el kit: cada pieza reacciona distinto */
+$$('.kc').forEach((k,i)=>{const t=k.dataset.k,box=k.querySelector('.kimg');
+  if(t==='swap'){const b=box.querySelector('.b');
+    if(!touch)box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width*1.4-.2,0,1);b.style.opacity=x;box.querySelector('.a').style.transform=`scale(${1.04-x*.04})`});
+    box.addEventListener('pointerleave',()=>{b.style.opacity=0});
+    box.addEventListener('click',()=>{b.style.opacity=b.style.opacity==='1'?0:1})}
+  if(t==='tilt')tilt(box,12);
+  if(t==='depth'&&!touch){const im=box.querySelector('img');box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      im.style.transform=`scale(1.16) translate(${-x*5}%,${-y*5}%)`;box.style.transform=`perspective(900px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`});
+    box.addEventListener('pointerleave',()=>{im.style.transform='';box.style.transform=''})}
+  if(t==='peel'||t==='flip')box.addEventListener('click',()=>k.classList.toggle('on'));
+  gsap.from(k,{y:80,opacity:0,duration:1.1,ease:'power3.out',delay:(i%3)*.08,scrollTrigger:{trigger:k,start:'top 92%'}});
+  gsap.from(box,{clipPath:'inset(18% 18% 18% 18% round 14px)',duration:1.3,ease:'power3.out',delay:(i%3)*.08,scrollTrigger:{trigger:k,start:'top 92%'}});
+});
+
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{buildPortada();buildVida();ScrollTrigger.refresh();depth()},200)});
+/* ---------- separador: cortina ---------- */
+gsap.timeline({scrollTrigger:{trigger:'#sep',start:'top top',end:'bottom bottom',scrub:true}})
+  .from('#sepCopy',{opacity:0,y:40,duration:.25})
+  .to({}, {duration:.3})
+  .to('#sep .half.l',{xPercent:-101,duration:.45,ease:'power2.in'})
+  .to('#sep .half.r',{xPercent:101,duration:.45,ease:'power2.in'},'<')
+  .to('#sepCopy',{opacity:0,scale:.92,duration:.3},'<');
+
+/* ---------- escena 7 · abanico + visor ---------- */
+const viewer=$('#viewer');
+$$('[data-zoom]').forEach(p=>p.addEventListener('click',()=>{viewer.innerHTML='';const c=p.cloneNode(true);c.removeAttribute('data-zoom');viewer.appendChild(c);viewer.classList.add('on')}));
+viewer.addEventListener('click',()=>viewer.classList.remove('on'));
+gsap.from('#fan .mpage',{y:120,opacity:0,rotation:0,duration:1.2,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'#fan',start:'top 85%'}});
+gsap.to('#fan',{y:'-14vh',scale:.86,opacity:.0,ease:'none',scrollTrigger:{trigger:'#seccion',start:'bottom 70%',end:'bottom top',scrub:true}});
+
+/* ---------- escena 8 · mapa ---------- */
+const ec=[[-78.85,1.45],[-78.2,1.2],[-77.4,.85],[-76.3,.4],[-75.6,.1],[-75.2,-.1],[-75.4,-.9],[-75.6,-1.6],[-76.6,-2.6],[-77.8,-3.0],[-78.4,-3.6],[-78.7,-4.6],[-79.3,-4.95],[-79.9,-4.4],[-80.4,-4.45],[-80.25,-3.48],[-79.85,-2.75],[-79.95,-2.4],[-80.3,-2.35],[-80.95,-2.2],[-80.75,-1.6],[-80.9,-1.05],[-80.45,-.4],[-80.1,.1],[-80.05,.8],[-79.6,1.05]];
+const P=([lo,la])=>[(lo+81.2)*100,(1.6-la)*100];
+const poly=ec.map(P);
+function inside(x,y){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+let svg='';const step=mobile()?17:13;
+for(let y=0;y<680;y+=step)for(let x=0;x<620;x+=step){const xx=x+(y/step%2?step/2:0);if(inside(xx,y))svg+=`<circle class="md" cx="${xx}" cy="${y}" r="2.1" fill="rgba(243,236,223,.28)"/>`}
+const cities=[['Quito',[-78.47,-.18],1],['Guayaquil',[-79.89,-2.19],-1],['Cuenca',[-79.0,-2.9],1]];
+cities.forEach(([n,ll,s],i)=>{const[x,y]=P(ll);svg+=`<circle class="wave" id="w${i}" cx="${x}" cy="${y}" r="10"/><g class="city" id="c${i}"><circle class="glow" cx="${x}" cy="${y}" r="22"/><circle class="core" cx="${x}" cy="${y}" r="6.5"/><text x="${x+(s>0?16:-16)}" y="${y+4}" text-anchor="${s>0?'start':'end'}">${n}</text></g>`});
+/* se amplía: de Ecuador (en las manos) a América Latina (en las pantallas) */
+const la=[[-117.1,32.5],[-114.7,32.7],[-111,31.3],[-108.2,31.3],[-106.5,31.8],[-104.5,29.6],[-103,29],[-101.4,29.8],[-99.5,27.5],[-97.2,25.9],[-97.7,22],[-97.2,20.5],[-96,19],[-94.5,18.2],[-92,18.6],[-90.5,19.9],[-90.3,21],[-87,21.5],[-87.5,19.5],[-88.2,17.5],[-88.6,15.8],[-86,15.9],[-83.2,15],[-83.6,13],[-83.7,11],[-82,9],[-79.5,9.6],[-77.4,8.7],[-76,9.5],[-75.5,10.5],[-74.2,11.3],[-72.2,12.2],[-71.3,11],[-70,12],[-68,10.6],[-65,10.2],[-62,10.7],[-60.5,8.5],[-58,6.8],[-55,6],[-52,5],[-51,4],[-50,1.8],[-49.5,0],[-48,-1],[-44.5,-2.5],[-41.5,-3],[-38.5,-3.7],[-35.2,-5.5],[-35,-8],[-37,-11],[-39,-14],[-39.2,-17.5],[-40.5,-20.5],[-42,-23],[-45,-23.8],[-48.5,-26],[-48.8,-28.5],[-50.5,-31],[-53,-33.8],[-55,-34.9],[-57.5,-35.2],[-57.5,-38],[-62,-39],[-62.5,-41],[-65,-42],[-63.8,-42.5],[-65,-45],[-67.5,-46.5],[-65.8,-48],[-68.5,-50.5],[-68.3,-52.3],[-69,-55],[-71.5,-54],[-74.5,-52],[-75.3,-48],[-74,-44],[-73.5,-40],[-73.5,-37],[-71.7,-33],[-71.4,-29],[-70.5,-25],[-70.2,-20],[-70.4,-18.3],[-72,-17],[-75.5,-15],[-76.4,-13],[-78,-10],[-79.5,-7.5],[-81.2,-6],[-81.3,-4.5],[-80.3,-3.4],[-80,-2.5],[-80.9,-2.2],[-80.9,-1],[-80.1,.4],[-79,1.6],[-78.2,2.7],[-77.3,4],[-77.5,6.5],[-78.2,7.5],[-80,7.3],[-80.5,8.2],[-83,8.3],[-85.7,10],[-85.8,11.2],[-87.5,13],[-89.5,13.6],[-91.5,14],[-92.4,14.6],[-94,16],[-96.5,15.7],[-98.5,16.3],[-101.5,17.5],[-105,19.5],[-105.6,20.8],[-105.2,22.5],[-106.5,23.5],[-109,26],[-111,28],[-112.8,31.2],[-114.8,31.8],[-114.2,30],[-112.5,27.5],[-110,24],[-109.8,23],[-112,25],[-114,27.5],[-116,30]];
+const K=7,Q=([lo,lt])=>[(lo+118)*K,(33-lt)*K],lpoly=la.map(Q);
+function inPoly(pg,x,y){let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const[xi,yi]=pg[i],[xj,yj]=pg[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+let lsv='';const ls=mobile()?11:9;
+for(let y=0;y<640;y+=ls)for(let x=0;x<600;x+=ls){const xx=x+(y/ls%2?ls/2:0);if(!inPoly(lpoly,xx,y))continue;
+  const[px,py]=P([xx/K-118,33-y/K]);const ecu=inside(px,py);lsv+=`<circle class="ld${ecu?' le':''}" cx="${xx}" cy="${y}" r="${ecu?2.4:2}" fill="${ecu?'#fbc600':'rgba(243,236,223,.42)'}"/>`}
+const dig=[['Bogotá',[-74.07,4.71],1],['Ciudad de México',[-99.13,19.43],1],['Lima',[-77.04,-12.05],-1],['La Paz',[-68.15,-16.5],1],['Santiago',[-70.67,-33.45],1]];
+const [qx,qy]=Q([-78.47,-.18]);
+dig.forEach(([n,ll,s],i)=>{const[x,y]=Q(ll);const mx=(qx+x)/2+(y-qy)*.18,my=(qy+y)/2-(x-qx)*.18;
+  lsv+=`<path class="arc" id="a${i}" d="M${qx},${qy} Q${mx},${my} ${x},${y}"/><g class="city dg" id="d${i}"><circle class="glow" cx="${x}" cy="${y}" r="16"/><circle class="core" cx="${x}" cy="${y}" r="5"/><text x="${x+(s>0?13:-13)}" y="${y+4}" text-anchor="${s>0?'start':'end'}">${n}</text></g>`});
+lsv+=`<g class="city on" id="dq"><circle class="glow" cx="${qx}" cy="${qy}" r="16"/><circle class="core" cx="${qx}" cy="${qy}" r="5"/><text x="${qx-13}" y="${qy+4}" text-anchor="end">Quito</text></g>`;
+$('#map').innerHTML=`<g id="gEc">${svg}</g><g id="gLa" style="opacity:0">${lsv}</g>`;
+const mtl=gsap.timeline({scrollTrigger:{trigger:'#alcance',start:'top top',end:'bottom bottom',scrub:true}});
+mtl.from('#gEc .md',{opacity:0,duration:.12,stagger:{each:.0004,from:'random'}},0);
+cities.forEach((_,i)=>{mtl.to(`#c${i}`,{duration:.01,onStart:()=>$(`#c${i}`).classList.add('on'),onReverseComplete:()=>$(`#c${i}`).classList.remove('on')},.12+i*.07)});
+cities.forEach((_,i)=>mtl.fromTo(`#w${i}`,{attr:{r:10},opacity:.8},{attr:{r:mobile()?320:420},opacity:0,duration:.2,ease:'none'},.3+i*.03));
+/* el zoom hacia afuera: Ecuador se encoge hasta su lugar en el continente */
+mtl.to('#gEc',{scale:K/100,x:(118-81.2)*K,y:(33-1.6)*K,svgOrigin:'0 0',duration:.14,ease:'power2.inOut'},.48)
+   .to('#gEc',{opacity:0,duration:.04},.58)
+   .to('#gLa',{opacity:1,duration:.06},.54)
+   .from('#gLa .ld:not(.le)',{opacity:0,duration:.1,stagger:{each:.00004,from:'center'}},.54);
+dig.forEach((_,i)=>{const a=$(`#a${i}`),L=a.getTotalLength();gsap.set(a,{strokeDasharray:`${L}`,strokeDashoffset:L});
+  mtl.to(a,{strokeDashoffset:0,duration:.06,ease:'none'},.64+i*.035)
+     .to(`#d${i}`,{duration:.01,onStart:()=>$(`#d${i}`).classList.add('on'),onReverseComplete:()=>$(`#d${i}`).classList.remove('on')},.69+i*.035)});
+mtl.to('#mapfold',{rotateX:72,scaleY:.5,opacity:0,duration:.08,ease:'power1.in'},.92);
+
+/* ---------- escena 9 · stickers ---------- */
+$$('#rsheet .s').forEach(el=>el.addEventListener('click',()=>{const on=!el.classList.contains('up');$$('#rsheet .s').forEach(x=>x.classList.remove('up'));el.classList.toggle('up',on)}));
+gsap.from('#rsheet',{y:120,opacity:0,rotateX:40,duration:1.3,ease:'power3.out',scrollTrigger:{trigger:'#mocks',start:'top 88%'}});
+gsap.from('#rsheet .s',{opacity:0,y:18,duration:.6,stagger:.07,ease:'power2.out',clearProps:'transform,opacity',onStart(){this.targets().forEach(t=>t.style.transition='none')},onComplete(){this.targets().forEach(t=>t.style.transition='')},scrollTrigger:{trigger:'#mocks',start:'top 75%'}});
+
+/* ---------- escena 9.5 · el tiraje ---------- */
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('es-EC').replace(/,/g,'.');
+  $$('#tiraje .tn').forEach(el=>{const to=+el.dataset.to,pre=el.dataset.pre||'',t=el.querySelector('.v')||el,o={v:0};
+    gsap.to(o,{v:to,duration:1.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%'},onUpdate:()=>{t.textContent=pre+fmt(o.v)}});
+    t.textContent=pre+'0'});
+  $$('#tiraje .tgrid,#tiraje .treach').forEach(g=>gsap.from(g.children,{y:50,opacity:0,duration:1.1,ease:'power3.out',stagger:.08,scrollTrigger:{trigger:g,start:'top 85%'}}));
+  gsap.from('#tiraje .tbar i',{scaleX:0,duration:1.3,ease:'power3.out',stagger:.25,scrollTrigger:{trigger:'#tiraje .tfund',start:'top 85%'}});
+  gsap.from('#tiraje .tleg span',{y:20,opacity:0,duration:.9,ease:'power3.out',stagger:.1,scrollTrigger:{trigger:'#tiraje .tfund',start:'top 85%'}});
+  $$('#tiraje .tchips').forEach((c,i)=>gsap.from(c.children,{y:24,opacity:0,scale:.9,duration:.7,ease:'back.out(1.6)',stagger:.06,scrollTrigger:{trigger:c,start:'top 90%'}}));
+})();
+
+/* ---------- escena 10 · el vale ---------- */
+const coupon=$('#coupon');
+function flip(){coupon.classList.toggle('back')}
+coupon.addEventListener('click',e=>{if(e.target.closest('[data-open-panel]'))return;flip()});
+coupon.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+gsap.from(coupon,{y:-140,scale:.6,rotation:-8,opacity:0,duration:1.3,ease:'power3.out',scrollTrigger:{trigger:coupon,start:'top 90%'}});
+
+/* ---------- panel ---------- */
+const panel=$('#panel'),scrim=$('#scrim');
+function openPanel(){panel.classList.add('on');scrim.classList.add('on');panel.setAttribute('aria-hidden','false');$('#panelX').focus()}
+function closePanel(){panel.classList.remove('on');scrim.classList.remove('on');panel.setAttribute('aria-hidden','true')}
+$$('[data-open-panel]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openPanel()}));
+$('#panelX').onclick=closePanel;scrim.onclick=closePanel;
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();viewer.classList.remove('on')}});
+
+/* barra: ir a la propuesta */
+$('#toVale').addEventListener('click',e=>{e.preventDefault();const y=$('#vale').getBoundingClientRect().top+scrollY;window.scrollTo({top:y,behavior:'smooth'})});
+
+function scrubVideo(sel,src,sec,hide){const v=$(sel);v.src=src;v.style.display='block';$(hide).style.display='none';
+  ScrollTrigger.create({trigger:sec,start:'top top',end:'bottom bottom',scrub:true,onUpdate:s=>{if(v.duration)v.currentTime=s.progress*v.duration}})}
+if(ASSETS.residuoVideo)scrubVideo('#reVideo',ASSETS.residuoVideo,'#residuo','#gl2');
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.169.0/three.module.min.js"}}</script>
+<script type="module" src="residuo.js?v=2"></script>
+</body>
+</html>
